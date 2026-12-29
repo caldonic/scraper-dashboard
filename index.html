@@ -3,26 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>同業價格追蹤儀表板（示範）｜每天自動抓公開價格、比價、匯出 Excel</title>
-<meta name="description" content="示範作品：每天定時抓同業網站的公開售價，整理成比價表、價格走勢和變動通知，可匯出 Excel。附 Python 爬蟲範例。">
-<link rel="stylesheet" href="styles.css?v=1229d">
+<title>今日比價｜青沐咖啡器材</title>
+<meta name="description" content="青沐咖啡器材 同業價格追蹤：今日比價、價格走勢、排程紀錄。">
+<link rel="stylesheet" href="styles.css?v=1229e">
 </head>
 <body>
-<div class="demo-bar">示範作品：店家、商品和價格都是虛構的，畫面上的資料是程式產生的示範資料。<a id="backlink" href="https://caldonic.github.io/portfolio/">← 回作品集</a></div>
-
 <header class="top">
   <div class="wrap top-in">
     <div class="brand">
       <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#8a4b2a"/><path d="M11 15h16v8a8 8 0 0 1-16 0z" fill="#fff"/><path d="M27 17h2a3 3 0 0 1 0 6h-2" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 8c0 2 2 2 2 4M21 8c0 2 2 2 2 4" stroke="#f3c9a8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      <div><b>小島咖啡器材</b><span>同業價格追蹤</span></div>
+      <div><b>青沐咖啡器材</b><span>同業價格追蹤</span></div>
     </div>
-    <div class="status"><span class="dot" aria-hidden="true"></span><span id="lastrun">示範資料・每天 08:00 更新</span></div>
+    <div class="status"><span class="dot" aria-hidden="true"></span><span id="lastrun">每天 08:00 更新</span></div>
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="功能">
     <button class="tab on" id="t-today" data-tab="today" role="tab" aria-selected="true" aria-controls="tab-today">今日比價</button>
     <button class="tab" id="t-trend" data-tab="trend" role="tab" aria-selected="false" aria-controls="tab-trend" tabindex="-1">價格走勢</button>
     <button class="tab" id="t-runs" data-tab="runs" role="tab" aria-selected="false" aria-controls="tab-runs" tabindex="-1">排程紀錄</button>
-    <button class="tab" id="t-how" data-tab="how" role="tab" aria-selected="false" aria-controls="tab-how" tabindex="-1">怎麼運作</button>
   </nav>
 </header>
 
@@ -30,8 +27,8 @@
 
 <section id="tab-today" class="pane on" role="tabpanel" aria-labelledby="t-today">
   <div class="intro">
-    <h1>每天早上，同業的價格已經整理好在這裡</h1>
-    <p>不用再一家一家點進去看。程式每天 08:00 抓三家同業的公開售價，算出誰最便宜、我們貴了多少、今天誰在促銷。</p>
+    <h1>今日比價</h1>
+    <p>每天 08:00 抓取好杯器材、慢研手沖、北窗咖啡的公開售價。</p>
   </div>
   <div class="kpis" id="kpis"></div>
 
@@ -41,9 +38,9 @@
       <ul class="changes" id="changes"></ul>
     </div>
     <div class="card">
-      <div class="card-h"><h2>我們比最低價貴最多的</h2></div>
+      <div class="card-h"><h2>本店高於最低價最多</h2></div>
       <ol class="worst" id="worst"></ol>
-      <p class="muted small">差距超過 10% 的商品，正式版會在每天的通知裡列出來。</p>
+      <p class="muted small">差距 10% 以上標紅。</p>
     </div>
   </div>
 
@@ -51,7 +48,7 @@
     <div class="card-h wrap-h"><h2>今日比價表</h2>
       <div class="tools">
         <label class="search"><span class="sr">搜尋商品</span><input id="q" placeholder="搜尋商品" autocomplete="off"></label>
-        <label class="chk"><input type="checkbox" id="onlyhigh"><span>只看我們比較貴的</span></label>
+        <label class="chk"><input type="checkbox" id="onlyhigh"><span>只看本店較貴</span></label>
         <button class="btn sm" type="button" id="export">匯出 Excel（CSV）</button>
       </div>
     </div>
@@ -59,24 +56,24 @@
       <table class="grid-t" id="table">
         <thead><tr>
           <th scope="col"><button type="button" data-sort="name">商品</button></th>
-          <th scope="col" class="num"><button type="button" data-sort="ours">我們</button></th>
-          <th scope="col" class="num"><button type="button" data-sort="a">同業 A</button></th>
-          <th scope="col" class="num"><button type="button" data-sort="b">同業 B</button></th>
-          <th scope="col" class="num"><button type="button" data-sort="c">同業 C</button></th>
-          <th scope="col" class="num"><button type="button" data-sort="gap">跟最低價比</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="ours">本店</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="a">好杯器材</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="b">慢研手沖</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="c">北窗咖啡</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="gap">對最低價</button></th>
           <th scope="col"><span class="sr">走勢</span></th>
         </tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
-    <p class="muted small">最低的同業價格用粗體標出。按欄位名稱可以排序，按「走勢」看 30 天的價格變化。</p>
+    <p class="muted small">粗體為同業最低價。點欄位名稱排序。</p>
   </div>
 </section>
 
 <section id="tab-trend" class="pane" role="tabpanel" aria-labelledby="t-trend">
   <div class="intro">
-    <h1>看一項商品 30 天的價格變化</h1>
-    <p>誰常促銷、促銷多久、有沒有偷偷漲價，一張圖就看得出來。把滑鼠移到圖上（手機用手指點）可以看那一天每家的價格。</p>
+    <h1>價格走勢</h1>
+    <p>近 30 天。滑鼠移到圖上或用手指點，可看當天各家價格。</p>
   </div>
   <div class="card">
     <div class="card-h wrap-h">
@@ -89,7 +86,7 @@
     </div>
     <p class="muted small" id="trend-sum"></p>
     <details class="data-table">
-      <summary>用表格看這 30 天的價格</summary>
+      <summary>30 天價格表</summary>
       <div class="table-scroll"><table class="grid-t small-t" id="trend-table"></table></div>
     </details>
   </div>
@@ -97,8 +94,8 @@
 
 <section id="tab-runs" class="pane" role="tabpanel" aria-labelledby="t-runs">
   <div class="intro">
-    <h1>每一次抓取都有紀錄</h1>
-    <p>幾點跑的、抓了幾頁幾筆、有沒有重試或失敗。網站改版抓不到時會停下來留下紀錄（正式版會再發通知），不會默默給錯的資料。</p>
+    <h1>排程紀錄</h1>
+    <p>解析失敗時該筆不寫入，原因記在說明欄。</p>
   </div>
   <div class="card">
     <div class="table-scroll">
@@ -110,36 +107,12 @@
   </div>
 </section>
 
-<section id="tab-how" class="pane" role="tabpanel" aria-labelledby="t-how">
-  <div class="intro">
-    <h1>怎麼運作，以及守哪些規矩</h1>
-    <p>爬蟲最怕兩件事：抓到錯的資料、給對方網站添麻煩。這個流程兩件都先處理好。</p>
-  </div>
-  <ol class="flow">
-    <li><b>排程啟動</b><span>每天固定時間在伺服器或公司電腦上執行，不用人顧。</span></li>
-    <li><b>抓公開頁面</b><span>只抓不用登入就看得到的商品頁，每頁之間間隔一秒以上。</span></li>
-    <li><b>檢查與比對</b><span>格式不對就停下來、不寫入錯的資料（正式版會發通知）；跟昨天比出變動。</span></li>
-    <li><b>整理與通知</b><span>存成 CSV／Excel，更新這個儀表板；正式版差距大的商品可以發 Email 或 LINE。</span></li>
-  </ol>
-  <div class="how-grid">
-    <div class="card"><h2>守的規矩</h2><ul class="plain">
-      <li>先看對方網站的使用條款和 robots.txt，不允許的不抓。</li>
-      <li>有官方 API 或開放資料就用那個，不爬網頁。</li>
-      <li>不抓要登入的頁面、不繞過驗證，也不抓個人資料。</li>
-      <li>放慢速度、表明身分（User-Agent），不在對方尖峰時間大量抓取。</li></ul></div>
-    <div class="card"><h2>用到的技術</h2><ul class="plain">
-      <li>爬蟲：Python，範例只用標準函式庫（<code>scraper/scrape.py</code>），解析規則跟網站分開，改版時只改一個地方。</li>
-      <li>排程：Windows 工作排程器或 Linux cron；也可以放在 GitHub Actions 免費跑（排程時間可能延遲幾分鐘）。</li>
-      <li>儀表板：一般網頁，正式版讀排程輸出的 CSV 來畫，不需要資料庫；這裡用的是程式產生的示範資料。</li>
-      <li>匯出：Excel 打得開的 CSV（含中文不亂碼）。</li></ul></div>
-  </div>
-</section>
 </main>
 
-<footer class="foot">示範作品｜設計與製作：Joseph</footer>
+<footer class="foot">© 2026 青沐咖啡器材</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=1229"></script>
-<script src="js/app.js?v=1229"></script>
+<script src="js/data.js?v=1229e"></script>
+<script src="js/app.js?v=1229e"></script>
 </body>
 </html>

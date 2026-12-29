@@ -1,8 +1,8 @@
 """
-公開價格爬蟲範例（只用 Python 標準函式庫）
+公開價格爬蟲（只用 Python 標準函式庫）
 
-示範目標：books.toscrape.com —— 專門給人練習爬蟲的假書店網站。
-正式案子會換成客戶指定、而且條款允許抓取的網站；每個網站一個「解析規則」，網站改版只改那一段。
+預設目標：books.toscrape.com（公開的爬蟲練習網站）。
+只抓條款允許抓取的網站；每個網站一個「解析規則」，網站改版只改那一段。
 
 做的事：
 1. 先讀 robots.txt，不允許的網址不抓
@@ -32,7 +32,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 START_URL = "https://books.toscrape.com/catalogue/page-1.html"
-USER_AGENT = "PriceTrackerDemo/1.0 (+https://github.com/caldonic/scraper-dashboard)"  # 表明身分：換成你的 repo 網址
+USER_AGENT = "PriceTracker/1.0 (+https://github.com/caldonic/scraper-dashboard)"  # 表明身分
 DELAY_SECONDS = 1.5
 OUT_DIR = Path(__file__).resolve().parent.parent / "data"
 

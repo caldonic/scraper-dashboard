@@ -1,4 +1,4 @@
-/* 同業價格追蹤儀表板：比價表、今日變動、走勢圖、排程紀錄、匯出 CSV。不彈出視窗。 */
+/* 青沐咖啡器材 同業價格追蹤：比價表、今日變動、走勢圖、排程紀錄、匯出 CSV。 */
 (function () {
   "use strict";
   var P = window.PriceData;
@@ -19,6 +19,7 @@
   function showTab(name) {
     $$(".tab").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     $$(".pane").forEach(function (p) { p.classList.toggle("on", p.id === "tab-" + name); });
+    var tb = $("#t-" + name); if (tb) document.title = tb.textContent + "｜青沐咖啡器材";
     if (name === "trend") drawChart();
     window.scrollTo(0, 0);
   }
@@ -39,7 +40,7 @@
     var k = [
       ["追蹤商品", data.products.length + " 項", "× 3 家同業"],
       ["今天價格變動", chg.length + " 筆", "其中 " + promo + " 筆是同業降價"],
-      ["我們比較貴", high + " 項", "跟最低的同業價格比"],
+      ["本店較貴", high + " 項", "對比同業最低價"],
       ["最近一次抓取", "今天 08:00", data.runs[0].items + " 筆、" + data.runs[0].seconds + " 秒"]
     ];
     $("#kpis").innerHTML = k.map(function (x) { return '<div class="kpi"><span>' + esc(x[0]) + "</span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></div>"; }).join("");
@@ -59,8 +60,8 @@
     var list = rows.filter(function (r) { return r.c.gapPct > 0; }).sort(function (a, b) { return b.c.gapPct - a.c.gapPct; }).slice(0, 5);
     $("#worst").innerHTML = list.length ? list.map(function (r) {
       return "<li><span>" + esc(r.p.name) + '</span><span class="gap' + (r.c.gapPct >= 10 ? " big" : "") + '">貴 ' + r.c.gapPct.toFixed(1) + "%</span><small>" +
-        STORE_NAME[r.c.minStore] + " " + money(r.c.minPrice) + "，我們 " + money(r.c.ours) + "</small></li>";
-    }).join("") : '<li class="muted">我們每一項都是最低價</li>';
+        STORE_NAME[r.c.minStore] + " " + money(r.c.minPrice) + "，本店 " + money(r.c.ours) + "</small></li>";
+    }).join("") : '<li class="muted">本店每項都是最低價</li>';
   }
 
   var sortKey = "gap", sortDir = -1;
@@ -108,7 +109,7 @@
   function cell(v) { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   // Excel 打得開的 CSV：加 BOM，中文才不會亂碼
   $("#export").addEventListener("click", function () {
-    var head = ["日期", "商品編號", "商品", "分類", "我們", "同業A", "同業B", "同業C", "最低同業價", "跟最低價比(%)"];
+    var head = ["日期", "商品編號", "商品", "分類", "本店", STORE_NAME.a, STORE_NAME.b, STORE_NAME.c, "同業最低價", "對最低價(%)"];
     var lines = [head.join(",")].concat(rows.map(function (r) {
       return [data.days[N - 1], r.p.id, r.p.name, r.p.cat, r.c.ours, r.p.prices.a[N - 1], r.p.prices.b[N - 1], r.p.prices.c[N - 1], r.c.minPrice, r.c.gapPct.toFixed(1)].map(cell).join(",");
     }));
@@ -169,7 +170,7 @@
     for (j = ends.length - 2; j >= 0; j--) ends[j].y = Math.min(ends[j].y, ends[j + 1].y - 15);
     ends.forEach(function (e) {
       svg += '<circle cx="' + x(N - 1) + '" cy="' + y(e.v) + '" r="4" fill="' + COLORS[e.s.id] + '" stroke="#fff" stroke-width="2"/>' +
-        '<text class="endl" x="' + (x(N - 1) + 8) + '" y="' + (e.y + 4) + '">' + esc(small ? e.s.name.replace("同業 ", "").replace("（小島）", "") : e.s.name) + "</text>";
+        '<text class="endl" x="' + (x(N - 1) + 8) + '" y="' + (e.y + 4) + '">' + esc(e.s.name) + "</text>";
     });
     svg += '<line id="xh" class="xh" y1="' + m.t + '" y2="' + (H - m.b) + '" x1="-10" x2="-10"/><g id="hdots"></g>';
     svg += '<rect class="hit" x="' + m.l + '" y="0" width="' + (W - m.l - m.r) + '" height="' + H + '"/>';
@@ -183,7 +184,7 @@
   function renderTrendText(p) {
     var c = P.compare(p);
     var promos = 0; ["a", "b", "c"].forEach(function (k) { for (var i = 1; i < N; i++) if (p.prices[k][i] < p.prices[k][i - 1]) promos++; });
-    $("#trend-sum").textContent = "今天最低：" + STORE_NAME[c.minStore] + " " + money(c.minPrice) + "；我們 " + money(c.ours) + "（" + (c.gapPct > 0 ? "貴 " + c.gapPct.toFixed(1) + "%" : c.gapPct < 0 ? "便宜 " + (-c.gapPct).toFixed(1) + "%" : "一樣") + "）。30 天內同業降價 " + promos + " 次。";
+    $("#trend-sum").textContent = "今天最低：" + STORE_NAME[c.minStore] + " " + money(c.minPrice) + "；本店 " + money(c.ours) + "（" + (c.gapPct > 0 ? "貴 " + c.gapPct.toFixed(1) + "%" : c.gapPct < 0 ? "便宜 " + (-c.gapPct).toFixed(1) + "%" : "一樣") + "）。30 天內同業降價 " + promos + " 次。";
     var head = "<thead><tr><th scope=\"col\">日期</th>" + data.stores.map(function (s) { return '<th scope="col" class="num">' + esc(s.name) + "</th>"; }).join("") + "</tr></thead>";
     var body = "<tbody>" + data.days.map(function (d, i) { return '<tr><th scope="row">' + md(d) + "</th>" + data.stores.map(function (s) { return '<td class="num">' + money(p.prices[s.id][i]) + "</td>"; }).join("") + "</tr>"; }).slice().reverse().join("") + "</tbody>";
     $("#trend-table").innerHTML = head + body;
@@ -230,6 +231,6 @@
     return "<tr><th scope=\"row\">" + md(r.date) + "</th><td>" + r.time + '</td><td class="num">' + r.pages + '</td><td class="num">' + r.items + '</td><td class="num">' + r.seconds + "</td><td>" + st + "</td><td>" + esc(r.note || "—") + "</td></tr>";
   }).join("");
 
-  if (/\/demos\/scraper\//.test(location.pathname)) $("#backlink").setAttribute("href", "../../");
+  $("#lastrun").textContent = "最近更新 " + md(data.runs[0].date) + " " + data.runs[0].time;
   renderKpis(); renderChanges(); renderWorst(); renderTable();
 })();

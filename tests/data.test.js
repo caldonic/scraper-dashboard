@@ -1,4 +1,4 @@
-// 示範資料與比價邏輯的測試：node tests/data.test.js
+// 儀表板資料與比價邏輯的測試：node tests/data.test.js
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const P = require(path.join(__dirname, "..", "js", "data.js"));
@@ -43,7 +43,7 @@ test("排程紀錄：每天一筆，最新的在最前面，有一次重試、�
   assert.equal(d.runs.filter((r) => r.errors).length, 1);
 });
 
-test("價格合理：同業價格在我們原價的 6 成到 1 倍半之間", () => {
+test("價格合理：同業價格在本店原價的 6 成到 1 倍半之間", () => {
   for (const p of d.products) {
     const base = p.prices.ours[0];
     for (const k of ["a", "b", "c"]) for (const v of p.prices[k]) assert.ok(v > base * 0.6 && v < base * 1.5, p.name + " " + k + " " + v);
