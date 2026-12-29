@@ -37,7 +37,7 @@ main{padding:24px 0 48px}
 .card h2{font-size:18px;margin:0}
 .card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;justify-content:space-between}
 .wrap-h{flex-wrap:wrap}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.two>*{min-width:0}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -129,7 +129,7 @@ code{background:#f1ece6;border-radius:6px;padding:1px 6px;font-size:13px}
 
 @media (max-width:900px){
   .kpis{grid-template-columns:1fr 1fr}
-  .two,.how-grid{grid-template-columns:1fr}
+  .two,.how-grid{grid-template-columns:minmax(0,1fr)}
   .flow{grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){
