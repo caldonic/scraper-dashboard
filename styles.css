@@ -146,6 +146,8 @@ code{background:#f1ece6;border-radius:6px;padding:1px 6px;font-size:13px}
   .tools .btn{width:100%}
   .fld{flex-direction:column;align-items:stretch;gap:4px;width:100%}
   .fld select{min-width:0;width:100%}
+  .card-h{flex-wrap:wrap}
+  html,body{overflow-x:hidden}
 }
 @media print{.demo-bar,.top,.toast{display:none}}
 
